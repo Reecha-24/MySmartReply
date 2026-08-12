@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Menubar from "@/components/layout/Menubar";
 
 
 const geistSans = Geist({

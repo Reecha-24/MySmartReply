@@ -1,0 +1,31 @@
+# Environment files
+.env
+.env*
+!.env.example
+
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+build/
+
+# Vector DB & dynamic data
+chroma_db/
+Backend/ml_rag/chroma_db/
+
+# Documentation & logs
+*.log
+plan.md
+learnings/

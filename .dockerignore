@@ -21,10 +21,6 @@ node_modules/
 out/
 build/
 
-# Vector DB & dynamic data
-chroma_db/
-Backend/ml_rag/chroma_db/
-
 # Documentation & logs
 *.log
 plan.md

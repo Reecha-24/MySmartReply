@@ -9,7 +9,5 @@ __pycache__/
 .venv/
 venv/
 env/
-chroma_db/
-ml_rag/chroma_db/
 .git
 .gitignore

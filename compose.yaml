@@ -32,8 +32,6 @@ services:
       SECRET_KEY: ${SECRET_KEY}
       FE_URL: ${FE_URL}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
-    volumes:
-      - ./Backend/ml_rag/chroma_db:/app/ml_rag/chroma_db
     depends_on:
       postgres:
         condition: service_healthy

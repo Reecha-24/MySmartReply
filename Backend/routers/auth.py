@@ -9,7 +9,7 @@ from schemas.user_request import UserRequest
 from schemas.login_request import LoginRequest
 from sqlalchemy.orm import Session
 import models
-from passlib.context import CryptContext
+import bcrypt
 from datetime import datetime, timedelta, timezone
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from core.ws_manager import manager
@@ -17,8 +17,13 @@ from jose import jwt, JWTError
 from utils.blacklisted_jwt import blacklisted_jwts
 
 
-# hashing the password using bcrypt
-bcrypt_context = CryptContext(schemes=['bcrypt'], deprecated='auto')
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode(), hashed.encode())
+
 
 router = APIRouter(
     prefix='/auth',
@@ -67,7 +72,7 @@ def get_db():
 
 @router.post('/signup')
 async def user_signup(user:UserRequest, db: Annotated[Session, Depends(get_db)]): 
-    hashed_password = bcrypt_context.hash(user.password)
+    hashed_password = hash_password(user.password)
 
     user1 = User(username=user.username, emailid=user.emailid, password=hashed_password)
     db.add(user1)
@@ -94,7 +99,7 @@ async def login(login_request : LoginRequest, db: Annotated[Session, Depends(get
     # login_request.password verify
     res_user = db.query(User).filter(User.username == login_request.username).first() 
 
-    if not bcrypt_context.verify(login_request.password, res_user.password):
+    if not verify_password(login_request.password, res_user.password):
         raise HTTPException(status_code=401, detail="Username or Password not correct")
     if len(manager.active_connections.get(login_request.username,[]))>=Max_connection:
         raise HTTPException(status_code=403, detail="already have 2 connections")

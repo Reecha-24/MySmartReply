@@ -21,7 +21,6 @@ from models.user import User
 from schemas.user_request import UserRequest
 from sqlalchemy import create_engine, Column, Integer, String, text
 import models
-from passlib.context import CryptContext
 
 from routers import auth, user_actions, friends, ws,chats,generation
 from fastapi.middleware.cors import CORSMiddleware
@@ -50,5 +49,6 @@ app.include_router(auth.router)
 app.include_router(user_actions.router)
 app.include_router(friends.router)
 app.include_router(ws.router) 
-# app.include_router(chats.router)
-app.include_router(generation.router)
+app.include_router(chats.router)
+app.include_router(generation.router)
+

@@ -10,10 +10,10 @@
 
 import os
 import string
-from dotenv import load_dotenv,dotenv_values
+from dotenv import load_dotenv, dotenv_values
 load_dotenv()
 
-from fastapi import Body, Depends, FastAPI
+from fastapi import Body, Depends, FastAPI, APIRouter
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 from database import Base, engine, SessionLocal
@@ -22,7 +22,7 @@ from schemas.user_request import UserRequest
 from sqlalchemy import create_engine, Column, Integer, String, text
 import models
 
-from routers import auth, user_actions, friends, ws,chats,generation
+from routers import auth, user_actions, friends, ws, chats, generation
 from fastapi.middleware.cors import CORSMiddleware
 
 
@@ -39,16 +39,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/health")
+# Parent router - everything mounted on this gets an /api prefix.
+api_router = APIRouter(prefix="/api")
+
+
+@api_router.get("/health")
 async def health_check():
     return {"status": "healthy"}
 
+
 Base.metadata.create_all(bind=engine)
 
-app.include_router(auth.router)
-app.include_router(user_actions.router)
-app.include_router(friends.router)
-app.include_router(ws.router) 
-app.include_router(chats.router)
-app.include_router(generation.router)
-
+api_router.include_router(auth.router)
+api_router.include_router(user_actions.router)
+api_router.include_router(friends.router)
+api_router.include_router(ws.router)
+api_router.include_router(chats.router)
+api_router.include_router(generation.router)
+
+app.include_router(api_router)

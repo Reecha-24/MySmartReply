@@ -9,7 +9,7 @@ import {
     fetchMyFriends,
     logout
 } from '../apis/api';
-const BASE_URL = process.env.BE_URL;
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 interface User {
     username: string;

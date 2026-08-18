@@ -9,8 +9,8 @@ import {
     fetchMyFriends,
     logout
 } from '../apis/api';
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
+let BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
+BASE_URL += '/api'
 interface User {
     username: string;
     emailid: string;

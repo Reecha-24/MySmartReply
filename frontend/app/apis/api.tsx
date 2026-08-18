@@ -1,7 +1,7 @@
 // lib/api.ts
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
+let BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
+BASE_URL += '/api'
 // Helper to get auth token from localStorage
 const getToken = () => localStorage.getItem('smartreply_token');
 

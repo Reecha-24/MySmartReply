@@ -30,7 +30,7 @@ app = FastAPI()
 
 fe_url = os.getenv("FE_URL", "http://localhost:3000")
 origins = [fe_url] if fe_url else ["*"]
-
+origins = ["*"]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

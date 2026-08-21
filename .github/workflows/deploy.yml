@@ -1,0 +1,87 @@
+name: Deploy to ECS
+
+on:
+  push:
+    branches: [master]
+
+env:
+  AWS_REGION: us-east-2
+  ECS_CLUSTER: smartreply-cluster
+
+permissions:
+  id-token: write   # required for OIDC
+  contents: read
+
+jobs:
+  build-and-deploy:
+    if: "!contains(github.event.head_commit.message, '[skip deploy]')"
+    strategy:
+      matrix:
+        service: [frontend, backend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::985610663247:role/github-ci-cd-role
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Run tests
+        working-directory: ./${{ matrix.service }}
+        run: |
+          # e.g. npm ci && npm test   OR   pip install -r requirements.txt && pytest
+          echo "add your test command here"
+
+      - name: Build, tag, and push image
+        id: build-image
+        working-directory: ./${{ matrix.service }}
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: smartreply-v2/${{ matrix.service }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Set task definition and service names
+        id: names
+        run: |
+          if [ "${{ matrix.service }}" = "frontend" ]; then
+            echo "task_def=smartreply-cluster-frontend-105e" >> $GITHUB_OUTPUT
+            echo "service_name=frontend-105e" >> $GITHUB_OUTPUT
+            echo "container_name=Main" >> $GITHUB_OUTPUT
+          else
+            echo "task_def=smartreply-cluster-backend-a519" >> $GITHUB_OUTPUT
+            echo "service_name=backend-a519" >> $GITHUB_OUTPUT
+            echo "container_name=Main" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Download current task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ steps.names.outputs.task_def }} \
+            --query taskDefinition > task-definition.json
+
+      - name: Fill in new image ID
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ steps.names.outputs.container_name }}
+          image: ${{ steps.build-image.outputs.image }}
+
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ steps.names.outputs.service_name }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true

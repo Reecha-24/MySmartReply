@@ -1,7 +1,5 @@
 // lib/api.ts
 
-let BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-BASE_URL += '/api'
 // Helper to get auth token from localStorage
 const getToken = () => localStorage.getItem('smartreply_token');
 
@@ -11,7 +9,7 @@ const authHeaders = () => ({
 });
 
 export const signup = async (form: any) => {
-    let res = await fetch(`${BASE_URL}/auth/signup`, {
+    let res = await fetch(`/api/auth/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
@@ -22,7 +20,7 @@ export const signup = async (form: any) => {
 }
 
 export const login = async (form: any) => {
-     let res = await fetch(`${BASE_URL}/auth/login`, {
+     let res = await fetch(`/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form), // now sends username + password
@@ -40,7 +38,7 @@ export const login = async (form: any) => {
 // GET /friends/search?username=query
 // ─────────────────────────────────────────
 export const searchUsers = async (username: string) => {
-    const res = await fetch(`${BASE_URL}/friends/search?username=${encodeURIComponent(username)}`, {
+    const res = await fetch(`/api/friends/search?username=${encodeURIComponent(username)}`, {
         method: 'GET',
         headers: authHeaders()
     });
@@ -54,7 +52,7 @@ export const searchUsers = async (username: string) => {
 // POST /friends/friend-requests
 // ─────────────────────────────────────────
 export const sendFriendRequest = async (receiver_username: string) => {
-    const res = await fetch(`${BASE_URL}/friends/friend-requests`, {
+    const res = await fetch(`/api/friends/friend-requests`, {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({ receiver_username })
@@ -69,7 +67,7 @@ export const sendFriendRequest = async (receiver_username: string) => {
 // GET /friends/friend-requests/pending
 // ─────────────────────────────────────────
 export const getPendingRequests = async () => {
-    const res = await fetch(`${BASE_URL}/friends/friend-requests/pending`, {
+    const res = await fetch(`/api/friends/friend-requests/pending`, {
         method: 'GET',
         headers: authHeaders()
     });
@@ -83,7 +81,7 @@ export const getPendingRequests = async () => {
 // PUT /friends/friend-requests/{request_id}?response=accepted|declined
 // ─────────────────────────────────────────
 export const respondToFriendRequest = async (request_id: number, response: 'accepted' | 'declined') => {
-    const res = await fetch(`${BASE_URL}/friends/friend-requests/${request_id}?response=${response}`, {
+    const res = await fetch(`/api/friends/friend-requests/${request_id}?response=${response}`, {
         method: 'PUT',
         headers: authHeaders()
     });
@@ -97,7 +95,7 @@ export const respondToFriendRequest = async (request_id: number, response: 'acce
 // GET /friends/fetch_my_friends
 // ─────────────────────────────────────────
 export const fetchMyFriends = async () => {
-    const res = await fetch(`${BASE_URL}/friends/fetch_my_friends`, {
+    const res = await fetch(`/api/friends/fetch_my_friends`, {
         method: 'GET',
         headers: authHeaders()
     });
@@ -109,7 +107,7 @@ export const fetchMyFriends = async () => {
 
 
 export const logout = async (username: string) => {
-     let res = await fetch(`${BASE_URL}/auth/logout?username = ${username}`, {
+     let res = await fetch(`/api/auth/logout?username = ${username}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });

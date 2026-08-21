@@ -9,8 +9,8 @@ import {
     fetchMyFriends,
     logout
 } from '../apis/api';
-let BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-BASE_URL += '/api'
+
+
 interface User {
     username: string;
     emailid: string;
@@ -51,7 +51,7 @@ const decodeToken = (): { username: string } | null => {
 // ── Smart Reply API ──────────────────────────────────────────
 async function fetchSuggestedReplies(message: string): Promise<string[]> {
     try {
-        const res = await fetch(`${BASE_URL}/chats/suggest-replies`, {
+        const res = await fetch(`/api/chats/suggest-replies`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ message }),
@@ -91,7 +91,9 @@ export default function Dashboard() {
     useEffect(() => {
         if (!currentUser?.username) return;
 
-        const wsUrl = `${BASE_URL.replace('http', 'ws')}/ws?user_name=${currentUser.username}`;
+	const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+	const wsUrl = `${protocol}//${window.location.host}/api/ws?user_name=${currentUser.username}`;
+
         const ws = new WebSocket(wsUrl);
         wsRef.current = ws;
 

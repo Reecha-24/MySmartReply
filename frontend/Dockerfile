@@ -9,6 +9,8 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
+
+RUN echo "BUILD-TIME NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL"
 RUN npm run build
 
 FROM node:22-alpine AS runner

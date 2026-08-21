@@ -2,7 +2,7 @@
 
 // Helper to get auth token from localStorage
 const getToken = () => localStorage.getItem('smartreply_token');
-
+// Hi there
 const authHeaders = () => ({
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${getToken()}`

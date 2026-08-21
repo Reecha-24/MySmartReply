@@ -33,12 +33,6 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Run tests
-        working-directory: ./${{ matrix.service }}
-        run: |
-          # e.g. npm ci && npm test   OR   pip install -r requirements.txt && pytest
-          echo "add your test command here"
-
       - name: Build, tag, and push image
         id: build-image
         working-directory: ./${{ matrix.service }}

@@ -25,7 +25,7 @@ import models
 from routers import auth, user_actions, friends, ws, chats, generation
 from fastapi.middleware.cors import CORSMiddleware
 
-
+#secret_key=yfr45!2Df6
 app = FastAPI()
 
 fe_url = os.getenv("FE_URL", "http://localhost:3000")
@@ -36,7 +36,7 @@ app.add_middleware(
     allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+            allow_headers=["*"],
 )
 
 # Parent router - everything mounted on this gets an /api prefix.

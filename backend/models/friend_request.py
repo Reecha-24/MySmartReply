@@ -10,3 +10,5 @@ class FriendRequest(Base):
     receiver_username = Column(String, ForeignKey('users.username'), nullable=False)
     status = Column(String, default='pending')  # pending | accepted | rejected
     created_at = Column(DateTime, default=datetime.utcnow)
+
+    

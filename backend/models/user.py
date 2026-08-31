@@ -1,7 +1,7 @@
 from database import Base, engine, SessionLocal 
 from sqlalchemy import Column, Integer, String
 
-
+import json
 
 class User(Base):
     __tablename__ = 'users'

@@ -2,6 +2,7 @@ from google import genai
 class Llm:
     def __init__(self):
         self.client = genai.Client()
+        self.key = "123245678"
 
     async def response(self,req):
         s="\n".join(req)

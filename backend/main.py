@@ -28,6 +28,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
+# aws_secret : 12345677
+
 fe_url = os.getenv("FE_URL", "http://localhost:3000")
 origins = [fe_url] if fe_url else ["*"]
 origins = ["*"]
